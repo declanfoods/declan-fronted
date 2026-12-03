@@ -1,4 +1,5 @@
 import { formatNaira } from '../../../shared/formatters/formatNaira';
+import ChristmasGiftLine from '../../christmas-gifting/components/ChristmasGiftLine';
 import type { Order } from '../api/orderApi';
 
 type TrackingOrderSummaryProps = {
@@ -63,6 +64,9 @@ export default function TrackingOrderSummary({
             </li>
           );
         })}
+        {mode === 'account' && order.christmasGifting?.gifts.map((gift) => (
+          <li key={gift.drawId}><ChristmasGiftLine gift={gift} /></li>
+        ))}
       </ul>
 
       {mode === 'account' ? (

@@ -5,10 +5,12 @@ interface CancelModalProps {
   onConfirm: (reason: string) => void;
   onClose: () => void;
   loading: boolean;
+  forfeitsGifts?: boolean;
+  forfeitsAttempts?: boolean;
   error: string;
 }
 
-export function CancelOrderModal({ onConfirm, onClose, loading, error }: CancelModalProps) {
+export function CancelOrderModal({ onConfirm, onClose, loading, error, forfeitsGifts, forfeitsAttempts }: CancelModalProps) {
   const [reason, setReason] = useState('');
 
   return (
@@ -16,6 +18,7 @@ export function CancelOrderModal({ onConfirm, onClose, loading, error }: CancelM
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
       <div
         role="dialog"
+        aria-modal="true"
         aria-labelledby="cancel-order-title"
         className="relative z-10 w-full max-w-sm rounded-t-3xl bg-white p-6 sm:rounded-3xl"
       >
@@ -35,6 +38,13 @@ export function CancelOrderModal({ onConfirm, onClose, loading, error }: CancelM
         <p className="text-sm text-gray-500">
           Are you sure you want to cancel this order? This cannot be undone.
         </p>
+
+        {(forfeitsGifts || forfeitsAttempts) && (
+          <div role="status" className="mt-3 space-y-1 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+            {forfeitsGifts && <p>Cancelling this order means you’ll forfeit any Christmas gifts you won.</p>}
+            {forfeitsAttempts && <p>You’ll lose any unused gift attempts for this order.</p>}
+          </div>
+        )}
 
         <textarea
           value={reason}

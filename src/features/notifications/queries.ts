@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notificationApi, type Notification } from './api';
 
-const notificationsKey = ['customer', 'notifications'] as const;
+export const notificationsKey = ['customer', 'notifications'] as const;
 
 export function useNotifications(enabled: boolean) {
   return useQuery({

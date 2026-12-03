@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router-dom';
 import AdminDrawer from '../layouts/admin/AdminDrawer';
+import AdminChristmasGiftingPage from '../../features/admin/christmas-gifting/pages/AdminChristmasGiftingPage';
 import AdminDashboard from '../../features/admin/dashboard/pages/AdminDashboard';
 import AdminLogin from '../../features/auth/pages/AdminLogin';
 import OrderAnalytics from '../../features/admin/orders/pages/OrderAnalytics';
@@ -48,6 +49,7 @@ export const adminRoutes: RouteObject[] = [
       { path: '/admin', element: <AdminDashboard /> },
       { path: '/admin/more', element: <AdminDrawer fullPage /> },
       { path: '/admin/orders', element: <OrdersList /> },
+      { path: '/admin/christmas-gifting', element: <AdminChristmasGiftingPage /> },
       { path: '/admin/orders/manual', element: <CreateManualOrder /> },
       { path: '/admin/orders/:id', element: <OrderDetails /> },
       { path: '/admin/orders/:id/assign-rider', element: <AssignRider /> },

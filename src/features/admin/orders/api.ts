@@ -1,3 +1,4 @@
+import type { OrderChristmasGifting } from '../../christmas-gifting/api';
 import type { ApiResponse } from '../../../app/lib/api-types';
 import api from '../../../app/lib/axios';
 
@@ -106,6 +107,7 @@ export interface AdminOrderDetailsItem {
 }
 
 export interface AdminOrderDetails {
+  christmasGifting?: OrderChristmasGifting | null;
   id: string;
   orderNumber: string;
   orderStatus: AdminOrderStatus;

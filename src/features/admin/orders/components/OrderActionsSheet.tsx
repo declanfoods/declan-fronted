@@ -1,3 +1,5 @@
+import { queryClient } from '../../../../app/lib/query-client';
+import { adminChristmasGiftingKey } from '../../christmas-gifting/queries';
 import { useState } from 'react';
 import {
   whatsappLink,
@@ -79,7 +81,10 @@ export default function OrderActionsSheet({
         throw new Error(res.data.message ?? 'Failed to cancel order. Please try again.');
       }
 
-      await refreshAdminOrders();
+      await Promise.all([
+        refreshAdminOrders(),
+        queryClient.invalidateQueries({ queryKey: adminChristmasGiftingKey }),
+      ]);
       showToast(res.data.message, 'success');
 
       onClose();
@@ -211,7 +216,7 @@ export default function OrderActionsSheet({
                 Cancel Order {displayNumber}?
               </h3>
               <p className="text-sm text-gray-500">
-                This cannot be undone. The customer will be notified.
+                The customer will be notified and any Christmas gifts on this order will return to the pool.
               </p>
             </div>
 

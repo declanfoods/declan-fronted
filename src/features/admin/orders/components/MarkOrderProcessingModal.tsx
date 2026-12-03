@@ -5,9 +5,10 @@ type Props = {
   onConfirm: (note: string, estimatedDeliveryTime: string) => void;
   onClose: () => void;
   loading: boolean;
+  closesGiftDraw?: boolean;
 };
 
-export default function MarkOrderProcessingModal({ onConfirm, onClose, loading }: Props) {
+export default function MarkOrderProcessingModal({ onConfirm, onClose, loading, closesGiftDraw }: Props) {
   const [note, setNote] = useState('We have now packed your order');
   const [estimatedDeliveryTime, setEstimatedDeliveryTime] = useState('');
   const [errors, setErrors] = useState<{ time?: string }>({});
@@ -46,6 +47,11 @@ export default function MarkOrderProcessingModal({ onConfirm, onClose, loading }
 
         {/* Body */}
         <div className="space-y-4 p-5">
+          {closesGiftDraw && (
+            <p role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+              Marking this order as Processing closes any unused Christmas gift attempts.
+            </p>
+          )}
 
           {/* Note */}
           <div className="flex flex-col gap-1.5">

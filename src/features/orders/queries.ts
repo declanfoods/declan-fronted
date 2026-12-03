@@ -4,7 +4,7 @@ import { orderApi } from './api/orderApi';
 import { userApi } from '../account/api/userApi';
 import { getOrderTimeline } from './orderPresentation';
 
-const ordersKey = ['customer', 'orders'] as const;
+export const ordersKey = ['customer', 'orders'] as const;
 const PAGE_SIZE = 10;
 
 export function useOrdersOverview(enabled: boolean) {

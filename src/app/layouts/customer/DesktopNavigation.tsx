@@ -10,6 +10,7 @@ const links = [
   { to: '/app', label: 'Home', end: true },
   { to: '/app/shop', label: 'Shop' },
   { to: '/app/orders', label: 'Orders' },
+  { to: '/app/christmas-gifting', label: 'Christmas Gifting' },
   { to: '/app/referrals/overview', label: 'Rewards', activePrefix: '/app/referrals' },
 ];
 

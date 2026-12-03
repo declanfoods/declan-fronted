@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom';
-import { LogIn, LogOut } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ChevronRight, Gift, LogIn, LogOut } from 'lucide-react';
 
 import AppLayout from '../../../app/layouts/customer/AppLayout';
 import PageIntro from '../../../app/layouts/customer/PageIntro';
@@ -181,6 +181,15 @@ export default function ProfilePage() {
 
         <div className="mt-6 flex flex-col gap-3 lg:mt-0">
           <ProfileOrders />
+          <Link
+            to="/app/christmas-gifts"
+            className="flex items-center justify-between rounded-2xl border-2 border-primary bg-white px-5 py-4 shadow-sm transition-colors hover:bg-primary/5"
+          >
+            <span className="flex items-center gap-3 text-lg font-semibold text-ink">
+              <Gift size={22} className="text-primary" aria-hidden /> My Christmas Gifts
+            </span>
+            <ChevronRight size={20} className="text-primary" aria-hidden />
+          </Link>
           <ProfileReferrals />
         </div>
 

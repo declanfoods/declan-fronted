@@ -36,6 +36,7 @@ type MenuLink = {
 const LINKS: MenuLink[] = [
   { to: '/app', label: 'Home', end: true },
   { to: '/app/orders', label: 'Orders' },
+  { to: '/app/christmas-gifting', label: 'Christmas Gifting' },
   { to: '/app/shop', label: 'Shop' },
   { to: '/app/profile', label: 'Profile' },
   { to: '/app/referrals', label: 'Referrals', newTab: true },

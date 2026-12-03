@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ArrowUpRight, MapPin, RotateCcw, Search, Store } from 'lucide-react';
+import { ArrowUpRight, Gift, MapPin, RotateCcw, Search, Store } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import AppLayout from '../../../app/layouts/customer/AppLayout';
 import PageIntro from '../../../app/layouts/customer/PageIntro';
 import { isAuthenticated } from '../../auth/session';
+import ChristmasGiftLine from '../../christmas-gifting/components/ChristmasGiftLine';
+import { useChristmasGiftHistory } from '../../christmas-gifting/queries';
 import ProductCard from '../../catalogue/components/ProductCard';
 import { useOrdersOverview } from '../../orders/queries';
 import BuyAgain from '../components/BuyAgain';
@@ -24,6 +26,8 @@ export default function DashboardHome() {
   const authenticated = isAuthenticated();
   const profile = useCustomerProfile();
   const orders = useOrdersOverview(authenticated);
+  const christmasWins = useChristmasGiftHistory(1, authenticated);
+  const recentGifts = authenticated ? christmasWins.data?.gifts.slice(0, 3) ?? [] : [];
   const recommendations = useDashboardRecommendations(authenticated);
 
   const firstName = profile.data?.profile?.firstName ?? 'there';
@@ -88,6 +92,29 @@ export default function DashboardHome() {
             </div>
           </form>
         </PageIntro>
+
+        <Link
+          to="/app/christmas-gifting"
+          className="flex items-center gap-3 rounded-2xl bg-[#173b32] px-4 py-4 text-sm font-bold text-[#ffe3a1] transition-colors hover:bg-[#244d41] sm:px-5"
+        >
+          <Gift size={22} aria-hidden />
+          <span className="flex-1">Christmas Gift Hunt</span>
+          <ArrowUpRight size={18} aria-hidden />
+        </Link>
+
+        {recentGifts.length > 0 && (
+          <section aria-labelledby="home-christmas-gifts" className="space-y-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="home-christmas-gifts" className="text-lg font-bold text-ink">My Christmas Gifts</h2>
+              <Link to="/app/christmas-gifts" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                View gift history <ArrowUpRight size={16} aria-hidden />
+              </Link>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {recentGifts.map(({ id, gift }) => gift && <li key={id}><ChristmasGiftLine gift={gift} /></li>)}
+            </ul>
+          </section>
+        )}
 
         <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
           <DashboardOrders

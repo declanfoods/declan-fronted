@@ -4,6 +4,9 @@ import { getApiErrorMessage } from '../../../app/lib/api-types';
 import AppLayout from '../../../app/layouts/customer/AppLayout';
 import PageIntro from '../../../app/layouts/customer/PageIntro';
 import SplashLoader from '../../../shared/ui/SplashLoader';
+import { isAuthenticated } from '../../auth/session';
+import ChristmasHuntLink from '../../christmas-gifting/components/ChristmasHuntLink';
+import { useAvailableChristmasAttempts } from '../../christmas-gifting/queries';
 import type { ProductCategory } from '../api/productApi';
 import { DiscountBanner } from '../components/DiscountBanner';
 import ProductFilterFields from '../components/ProductFilterFields';
@@ -27,6 +30,7 @@ export default function ShopPage() {
   const [filters, setFilters] = useState<ProductFilterState>(emptyFilterState);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
+  const gifting = useAvailableChristmasAttempts(isAuthenticated());
   const catalogue = useShopItems(search);
   const { categories = emptyCategories, discount } = useShopMetadata();
 
@@ -113,6 +117,8 @@ export default function ShopPage() {
             </button>
           </div>
         </PageIntro>
+
+        <ChristmasHuntLink attempts={gifting.data?.total ?? 0} />
 
         {discount && !bannerDismissed && (
           <DiscountBanner discount={discount} onDismiss={() => setBannerDismissed(true)} />

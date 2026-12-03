@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { getApiErrorMessage } from '../../../app/lib/api-types';
+import ChristmasHuntLink from '../../christmas-gifting/components/ChristmasHuntLink';
+import { useAvailableChristmasAttempts } from '../../christmas-gifting/queries';
 import { isAuthenticated } from '../../auth/session';
 import AppLayout from '../../../app/layouts/customer/AppLayout';
 import PageIntro from '../../../app/layouts/customer/PageIntro';
@@ -18,6 +20,7 @@ export default function OrdersPage() {
   const { showToast } = useToast();
   const authenticated = isAuthenticated();
   const [page, setPage] = useState(1);
+  const gifting = useAvailableChristmasAttempts(authenticated);
   const { active, history } = useOrderHistory(authenticated, page);
   const reorder = useMutation({
     mutationFn: orderApi.readdOrder,
@@ -59,6 +62,8 @@ export default function OrdersPage() {
 
   const activeOrder = active.data;
   const pastOrders = history.data?.orders ?? [];
+  const attemptsFor = (orderId: string) =>
+    gifting.data?.orders.find((entry) => entry.orderId === orderId)?.attempts ?? 0;
   const totalPages = Math.max(page, history.data?.totalPages ?? 1);
 
   return (
@@ -81,10 +86,13 @@ export default function OrdersPage() {
                 onRetry={() => void active.refetch()}
               />
             ) : activeOrder ? (
-              <ActiveOrderCard
-                order={activeOrder}
-                onTrack={() => navigate(`/app/orders/${activeOrder.id}/tracking`)}
-              />
+              <div className="space-y-3">
+                <ActiveOrderCard
+                  order={activeOrder}
+                  onTrack={() => navigate(`/app/orders/${activeOrder.id}/tracking`)}
+                />
+                <ChristmasHuntLink orderId={activeOrder.id} attempts={attemptsFor(activeOrder.id)} />
+              </div>
             ) : (
               <div className="rounded-3xl border-2 border-primary bg-white px-6 py-8 text-center shadow-sm">
                 <p className="text-sm text-ink-soft">No active orders right now.</p>
@@ -113,14 +121,16 @@ export default function OrdersPage() {
             ) : (
               <div className="flex flex-col gap-4">
                 {pastOrders.map((order) => (
-                  <PastOrderCard
-                    key={order.id}
-                    order={order}
-                    disabled={reorder.isPending}
-                    adding={reorder.isPending && reorder.variables === order.id}
-                    onReorder={() => reorder.mutate(order.id)}
-                    onDetails={() => navigate(`/app/orders/${order.id}/tracking`)}
-                  />
+                  <div key={order.id} className="space-y-3">
+                    <PastOrderCard
+                      order={order}
+                      disabled={reorder.isPending}
+                      adding={reorder.isPending && reorder.variables === order.id}
+                      onReorder={() => reorder.mutate(order.id)}
+                      onDetails={() => navigate(`/app/orders/${order.id}/tracking`)}
+                    />
+                    {order.id !== activeOrder?.id && <ChristmasHuntLink orderId={order.id} attempts={attemptsFor(order.id)} />}
+                  </div>
                 ))}
               </div>
             )}

@@ -4,6 +4,9 @@ import AppLayout from '../../../app/layouts/customer/AppLayout';
 import SplashLoader from '../../../shared/ui/SplashLoader';
 import { formatNaira } from '../../../shared/formatters/formatNaira';
 import { formatOrderDate, isOrderDelivered, orderStatusLabel } from '../orderPresentation';
+import ChristmasHuntLink from '../../christmas-gifting/components/ChristmasHuntLink';
+import { useAvailableChristmasAttempts } from '../../christmas-gifting/queries';
+import ChristmasGiftLine from '../../christmas-gifting/components/ChristmasGiftLine';
 import { useOrderDetails } from '../queries';
 
 export default function OrderDetailsPage() {
@@ -11,6 +14,8 @@ export default function OrderDetailsPage() {
   const navigate = useNavigate();
   const details = useOrderDetails(orderId);
   const order = details.data?.order;
+  const gifting = useAvailableChristmasAttempts(!!order?.christmasGifting?.attemptsRemaining);
+  const attempts = gifting.data?.orders.find((entry) => entry.orderId === orderId)?.attempts ?? 0;
 
   if (orderId && details.isPending) return <SplashLoader />;
   if (!order) {
@@ -65,6 +70,10 @@ export default function OrderDetailsPage() {
           )}
         </div>
 
+        {attempts > 0 && !!order.christmasGifting?.attemptsRemaining && (
+          <div className="mt-4"><ChristmasHuntLink orderId={orderId} attempts={attempts} /></div>
+        )}
+
         {/* Items */}
         <div className="mt-6 rounded-3xl border-2 border-primary bg-white p-6 shadow-sm">
           <h3 className="text-lg font-bold text-ink mb-4">Items</h3>
@@ -83,6 +92,17 @@ export default function OrderDetailsPage() {
             </div>
           ))}
         </div>
+
+        {order.christmasGifting?.gifts.map((gift) => (
+          <div key={gift.drawId} className="mt-4"><ChristmasGiftLine gift={gift} /></div>
+        ))}
+
+        {!!order.christmasGifting?.imaginaryGifts?.length && (
+          <section className="mt-6 space-y-3 rounded-2xl border border-muted p-4">
+            <h3 className="text-base font-bold text-ink">Imaginary gift results</h3>
+            {order.christmasGifting.imaginaryGifts.map((gift) => <ChristmasGiftLine key={gift.drawId} gift={gift} />)}
+          </section>
+        )}
 
         {/* Delivery */}
         {order.delivery && (

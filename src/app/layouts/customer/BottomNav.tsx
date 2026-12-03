@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Store, ShoppingCart, Users, MoreHorizontal, ClipboardList, User, X } from 'lucide-react';
+import { Home, Store, ShoppingCart, Users, MoreHorizontal, ClipboardList, Gift, User, X } from 'lucide-react';
 import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useCartCount } from '../../../features/cart/useCartCount';
@@ -22,14 +22,13 @@ const BASE_TABS: Omit<Tab, 'badge'>[] = [
 const moreItems = [
   { to: '/app/orders',  label: 'Orders',  icon: ClipboardList },
   { to: '/app/profile', label: 'Profile', icon: User },
+  { to: '/app/christmas-gifting', label: 'Christmas Gifting', icon: Gift },
 ];
-
-const MORE_ROUTES = ['/app/orders', '/app/profile'];
 
 export default function BottomNav({ className = '' }: { className?: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
-  const moreIsActive = MORE_ROUTES.some((r) => location.pathname.startsWith(r));
+  const moreIsActive = moreItems.some(({ to }) => location.pathname.startsWith(to));
   const cartCount = useCartCount();
 
   const tabs: Tab[] = BASE_TABS.map((tab) =>

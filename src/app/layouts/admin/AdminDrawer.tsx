@@ -22,6 +22,7 @@ import {
   CreditCard,
   History,
   Tag,
+  Gift,
 } from 'lucide-react';
 import { logout } from '../../../features/auth/session';
 // Same asset the public site uses (see shared/ui/Logo.tsx).
@@ -66,6 +67,7 @@ const mainLinks: DrawerLink[] = [
 ];
 
 const opsLinks: DrawerLink[] = [
+  { label: 'Christmas Gifting', to: '/admin/christmas-gifting', icon: Gift },
   { label: 'Discounts', to: '/admin/discounts', icon: Tag },
   { label: 'Payments', to: '/admin/payments', icon: CreditCard },
   { label: 'Stock History', to: '/admin/stocks', icon: History },

@@ -8,6 +8,7 @@ type AdminImageUploadProps = {
   heightClassName?: string;
   helperText?: string;
   compact?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
 };
 
 export default function AdminImageUpload({
@@ -16,6 +17,7 @@ export default function AdminImageUpload({
   heightClassName = 'h-40',
   helperText,
   compact,
+  onUploadingChange,
 }: AdminImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -23,10 +25,11 @@ export default function AdminImageUpload({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading) return;
 
     setError('');
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const res = await uploadApi.uploadFile(file, 'admin');
       const url = extractUploadedUrl(res.data.data);
@@ -39,6 +42,7 @@ export default function AdminImageUpload({
       setError(err.response?.data?.message ?? 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
       if (inputRef.current) inputRef.current.value = '';
     }
   };
@@ -53,18 +57,21 @@ export default function AdminImageUpload({
               <button
                 type="button"
                 onClick={() => onChange('')}
+                aria-label="Remove image"
                 className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white"
               >
                 <X size={12} />
               </button>
             </div>
           ) : (
-            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200">
+            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-200 focus-within:border-primary">
               <input
                 ref={inputRef}
                 type="file"
+                disabled={uploading}
                 accept="image/*"
-                className="hidden"
+                aria-label="Upload image"
+                className="sr-only"
                 onChange={handleFileChange}
               />
               {uploading ? (
@@ -91,6 +98,7 @@ export default function AdminImageUpload({
           <button
             type="button"
             onClick={() => onChange('')}
+            aria-label="Remove image"
             className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white"
           >
             <X size={14} />
@@ -98,13 +106,15 @@ export default function AdminImageUpload({
         </div>
       ) : (
         <label
-          className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 text-center ${heightClassName}`}
+          className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 text-center focus-within:border-primary ${heightClassName}`}
         >
           <input
             ref={inputRef}
             type="file"
+            disabled={uploading}
             accept="image/*"
-            className="hidden"
+            aria-label="Upload image"
+            className="sr-only"
             onChange={handleFileChange}
           />
           {uploading ? (

@@ -19,6 +19,9 @@ import OrderDetailsPage from '../../features/orders/pages/OrderDetailsPage';
 import OrdersPage from '../../features/orders/pages/OrdersPage';
 import OrderTrackingPage from '../../features/orders/pages/OrderTrackingPage';
 
+import ChristmasBoardPage from '../../features/christmas-gifting/pages/ChristmasBoardPage';
+import ChristmasGiftHistoryPage from '../../features/christmas-gifting/pages/ChristmasGiftHistoryPage';
+
 export const customerRoutes: RouteObject[] = [
   { path: '/app', element: <DashboardHome /> },
   { path: '/app/shop', element: <ShopPage /> },
@@ -28,6 +31,8 @@ export const customerRoutes: RouteObject[] = [
   { path: '/app/checkout', element: <CheckoutPage /> },
   { path: '/app/reorder-cart', element: <ReorderCartPage /> },
   { path: '/app/profile', element: <ProfilePage /> },
+  { path: '/app/christmas-gifting', element: <ChristmasBoardPage /> },
+  { path: '/app/christmas-gifts', element: <ChristmasGiftHistoryPage /> },
   { path: '/app/saved', element: <SavedProductsPage /> },
   { path: '/app/orders', element: <OrdersPage /> },
   { path: '/app/orders/:orderId', element: <OrderDetailsPage /> },

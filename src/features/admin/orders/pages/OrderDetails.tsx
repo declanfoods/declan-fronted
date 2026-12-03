@@ -16,6 +16,9 @@ import type { AdminOrderDetails } from '../api';
 import { useAdminOrder, useMarkOrderProcessing } from '../queries';
 import { getApiErrorMessage } from '../../../../app/lib/api-types';
 
+import type { OrderChristmasGift } from '../../../christmas-gifting/api';
+import ChristmasGiftLine from '../../../christmas-gifting/components/ChristmasGiftLine';
+import OrderGiftReturnDialog from '../../christmas-gifting/components/OrderGiftReturnDialog';
 import StatusPill from '../../components/StatusPill';
 import MarkOrderProcessingModal from '../components/MarkOrderProcessingModal';
 import { useToast } from '../../../../shared/ui/Toast';
@@ -64,6 +67,7 @@ export default function OrderDetails() {
   const order = query.data;
   const loading = !!id && query.isPending;
   const error = query.isError ? getApiErrorMessage(query.error, 'Failed to load order.') : '';
+  const [giftToReturn, setGiftToReturn] = useState<OrderChristmasGift | null>(null);
   const [showProcessingModal, setShowProcessingModal] = useState(false);
   const { showToast } = useToast();
   const processing = useMarkOrderProcessing(id, showToast);
@@ -102,6 +106,10 @@ export default function OrderDetails() {
   const guest          = isGuest(order.customer.customerType);
   const walkIn         = isWalkIn(order);
   const riderBtnLabel  = getRiderButtonLabel(order);
+  const christmasGifting = order.christmasGifting;
+  const gifts = christmasGifting?.gifts ?? [];
+  const imaginaryGifts = christmasGifting?.imaginaryGifts ?? [];
+  const giftsToPack = gifts.filter((gift) => gift.fulfillmentStatus === 'PENDING').length;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F3F7EE] pb-28">
@@ -267,6 +275,39 @@ export default function OrderDetails() {
           </div>
         </section>
 
+        {gifts.length > 0 && (
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+            <h2 className="text-base font-bold text-ink">{giftsToPack ? 'Christmas gifts to pack' : 'Christmas gifts'}</h2>
+            {giftsToPack > 0 && (
+              <p className="text-sm text-ink-soft">Pack {giftsToPack} {giftsToPack === 1 ? 'gift' : 'gifts'} with this order.</p>
+            )}
+            {gifts.map((gift) => (
+              <div key={gift.drawId} className="space-y-2">
+                <ChristmasGiftLine gift={gift} />
+                {gift.fulfillmentStatus === 'PENDING' && <p className="text-xs font-semibold text-emerald-800">Pack 1 with this order</p>}
+                {gift.fulfillmentStatus === 'PENDING' && order.orderStatus !== 'PENDING' && (
+                  <button
+                    type="button"
+                    aria-label={`Return ${gift.name} from attempt ${gift.attemptNumber} to pool`}
+                    onClick={() => setGiftToReturn(gift)}
+                    className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary"
+                  >
+                    Return gift to pool
+                  </button>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        {imaginaryGifts.length > 0 && (
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+            <h2 className="text-base font-bold text-ink">Imaginary gift results</h2>
+            <p className="text-sm text-ink-soft">These results are just for fun. No packing needed.</p>
+            {imaginaryGifts.map((gift) => <ChristmasGiftLine key={gift.drawId} gift={gift} />)}
+          </section>
+        )}
+
         {/* Summary */}
         <section className="rounded-2xl bg-white p-4 shadow-sm">
           <h2 className="mb-3 text-base font-bold text-gray-900">Order Summary</h2>
@@ -335,9 +376,14 @@ export default function OrderDetails() {
         </button>
       </div>
 
+      {giftToReturn && (
+        <OrderGiftReturnDialog orderId={order.id} gift={giftToReturn} onClose={() => setGiftToReturn(null)} />
+      )}
+
       {showProcessingModal && (
         <MarkOrderProcessingModal
           loading={actionLoading}
+          closesGiftDraw={!!christmasGifting?.attemptsRemaining}
           onClose={() => setShowProcessingModal(false)}
           onConfirm={handleMarkProcessing}
         />
