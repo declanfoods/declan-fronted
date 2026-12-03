@@ -40,6 +40,14 @@ export default function Footer() {
           <a href="mailto:support@declanfoods.com" className="text-sm text-gray-500 hover:text-primary">
             Contact Us
           </a>
+          <address className="mt-3 text-sm not-italic leading-relaxed text-gray-500">
+            Declan Foods Store<br />
+            Redemption Road, off Apatapiti Road<br />
+            FUTA South Gate<br />
+            Akure 340110<br />
+            Ondo State<br />
+            Nigeria
+          </address>
         </div>
         <div>
           <h2 className="mb-4 text-base font-bold text-gray-900">Legal</h2>
