@@ -74,7 +74,7 @@ function GuestTrackingLookup({ initialOrderNumber, initialEmail }: {
 
   if (!details) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+      <div className="holiday-tracking flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="text-2xl">📦</p>
         <p className="text-xl font-bold text-ink">Track Your Order</p>
         <p className="max-w-sm text-sm text-ink-soft">

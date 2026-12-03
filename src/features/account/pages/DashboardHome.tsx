@@ -13,13 +13,6 @@ import DashboardOrders from '../components/DashboardOrders';
 import { useDashboardRecommendations } from '../dashboardQueries';
 import { useCustomerProfile } from '../queries';
 
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export default function DashboardHome() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -30,7 +23,7 @@ export default function DashboardHome() {
   const recentGifts = authenticated ? christmasWins.data?.gifts.slice(0, 3) ?? [] : [];
   const recommendations = useDashboardRecommendations(authenticated);
 
-  const firstName = profile.data?.profile?.firstName ?? 'there';
+  const firstName = profile.data?.profile?.firstName;
   const address = profile.data?.deliveryAddresses?.[0];
   const addressLabel = address ? `${address.addressLine}, ${address.state}` : 'No saved address';
   const essentials = recommendations.essentials.data ?? [];
@@ -62,8 +55,8 @@ export default function DashboardHome() {
         )}
 
         <PageIntro
-          title={`${getGreeting()}, ${firstName}`}
-          showIntroOnMobile
+          christmas
+          title={firstName ? `Merry Christmas, ${firstName}!` : 'Merry Christmas!'}
           description={(
             <p className="flex items-center gap-2 font-medium">
               <MapPin size={16} aria-hidden className="shrink-0" />
@@ -95,9 +88,11 @@ export default function DashboardHome() {
 
         <Link
           to="/app/christmas-gifting"
-          className="flex items-center gap-3 rounded-2xl bg-[#173b32] px-4 py-4 text-sm font-bold text-[#ffe3a1] transition-colors hover:bg-[#244d41] sm:px-5"
+          className="flex items-center gap-3 holiday-gift-link rounded-2xl border border-[#eedbc6] px-4 py-4 text-sm font-bold text-[#782337] sm:px-5"
         >
-          <Gift size={22} aria-hidden />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#8e2638] text-[#fff7e7]" aria-hidden="true">
+            <Gift size={21} />
+          </span>
           <span className="flex-1">Christmas Gift Hunt</span>
           <ArrowUpRight size={18} aria-hidden />
         </Link>

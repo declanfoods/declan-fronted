@@ -5,6 +5,7 @@ import type { ApiProduct } from '../api/productApi';
 import { addProductToCart } from '../../cart/cartActions';
 import { formatNaira } from '../../../shared/formatters/formatNaira';
 import { getEffectivePrice } from '../pricing';
+import CatalogueCardImage from './CatalogueCardImage';
 
 interface ProductCardProps {
   product: ApiProduct;
@@ -39,25 +40,18 @@ export default function ProductCard({ product, onCartUpdate }: ProductCardProps)
   return (
     <Link
       to={`/app/shop/${product.id}`}
-      className="flex flex-col overflow-hidden rounded-2xl border border-muted bg-white shadow-sm transition-shadow hover:shadow-md"
+      className="catalogue-card flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-shadow hover:shadow-md"
     >
-      {/* Product image */}
-      {imageUrl ? (
-        <img src={imageUrl} alt={product.name} className="h-40 w-full object-cover" />
-      ) : (
-        <div className="flex h-40 w-full items-center justify-center bg-gray-100 text-4xl">
-          🛒
-        </div>
-      )}
+      <CatalogueCardImage src={imageUrl} name={product.name} />
 
       <div className="flex flex-1 flex-col p-4">
         {/* Category + discount badges */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-medium text-gray-700">
+          <span className="rounded-full catalogue-card-category px-3 py-1 text-xs font-medium">
             {categoryName}
           </span>
           {pricing.isDiscounted && pricing.percentOff > 0 && (
-            <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
+            <span className="rounded-full bg-[#f9e8e6] px-2 py-0.5 text-xs font-bold text-[#8e2638]">
               {pricing.percentOff}% OFF
             </span>
           )}
@@ -94,8 +88,8 @@ export default function ProductCard({ product, onCartUpdate }: ProductCardProps)
           className={
             'mt-auto flex w-full items-center justify-center gap-2 rounded-full pt-3 py-2.5 text-sm font-semibold transition-colors ' +
             (added
-              ? 'bg-green-500 text-white'
-              : 'bg-primary text-white hover:bg-primary-dark disabled:opacity-60')
+              ? 'bg-[#2b694e] text-white'
+              : 'bg-[#123b30] text-[#fffaf2] hover:bg-[#245548] disabled:opacity-60')
           }
         >
           {adding ? (

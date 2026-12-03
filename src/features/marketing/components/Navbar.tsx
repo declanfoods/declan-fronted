@@ -9,6 +9,7 @@ const links = [
   { label: 'About', href: '#about' },
   { label: 'Home', href: '/' },
   { label: 'Login', href: '/login' },
+  { label: 'Track Order', href: '/track-order' },
 ];
 
 export default function Navbar() {
@@ -28,8 +29,8 @@ export default function Navbar() {
   );
 
   return (
-    <header className="px-4 pt-4 sm:px-6 lg:border-b lg:border-[#e3e9df] lg:px-8 lg:pt-0">
-      <nav aria-label="Main navigation" className="mx-auto flex max-w-[76rem] items-center justify-between rounded-[28px] bg-white px-6 py-4 shadow-md sm:px-10 sm:py-5 lg:gap-6 lg:rounded-none lg:px-0 lg:py-2 lg:shadow-none">
+    <header className="px-4 pt-3 sm:px-6 lg:border-b lg:border-[#eadbc8] lg:bg-[#fffaf2] lg:px-8 lg:pt-0">
+      <nav aria-label="Main navigation" className="mx-auto flex max-w-[76rem] items-center justify-between rounded-[28px] bg-white px-6 py-4 shadow-md sm:px-10 sm:py-5 lg:gap-6 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-2 lg:shadow-none">
         <Link to="/" aria-label="Declan Foods home" className="flex shrink-0 items-center">
           <Logo className="h-16 w-auto sm:h-20 lg:h-[72px]" />
         </Link>

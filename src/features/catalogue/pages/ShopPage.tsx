@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { getApiErrorMessage } from '../../../app/lib/api-types';
 import AppLayout from '../../../app/layouts/customer/AppLayout';
-import PageIntro from '../../../app/layouts/customer/PageIntro';
 import SplashLoader from '../../../shared/ui/SplashLoader';
 import { isAuthenticated } from '../../auth/session';
 import ChristmasHuntLink from '../../christmas-gifting/components/ChristmasHuntLink';
@@ -13,6 +12,7 @@ import ProductFilterFields from '../components/ProductFilterFields';
 import ProductFilterSheet from '../components/ProductFilterSheet';
 import { emptyFilterState, type ProductFilterState } from '../filters';
 import ShopCategories from '../shop/ShopCategories';
+import ShopChristmasBanner from '../shop/ShopChristmasBanner';
 import ShopResults from '../shop/ShopResults';
 import { filterShopFoodPacks, filterShopProducts, type ShopTab } from '../shop/filterItems';
 import { useShopItems, useShopMetadata } from '../shop/queries';
@@ -80,43 +80,47 @@ export default function ShopPage() {
       desktopNavigation
     >
       <div className="mx-auto max-w-[76rem] space-y-5 lg:space-y-8">
-        <PageIntro title="Shop essentials" description="Browse everyday groceries, snacks, drinks, and food packs.">
-          <div role="search" className="flex items-center gap-2 rounded-full border border-muted bg-white px-4 py-3 shadow-sm lg:gap-3 lg:border-[#ccd9cc] lg:px-5 lg:py-3.5 lg:shadow-none">
-            <Search size={18} className="shrink-0 text-primary" />
-            <input
-              type="search"
-              aria-label="Search products"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search products..."
-              className="min-w-0 flex-1 appearance-none border-none bg-transparent text-sm text-ink outline-none placeholder:text-primary/70 [&::-webkit-search-cancel-button]:appearance-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="text-xs font-medium text-primary"
-                aria-label="Clear search"
-              >
-                Clear
-              </button>
-            )}
+        <ShopChristmasBanner>
+          <div role="search" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#ddcfb9] bg-white px-3 py-3 shadow-sm sm:px-4 lg:gap-3 lg:px-5 lg:py-3.5 lg:shadow-none">
+              <Search size={18} className="shrink-0 text-primary" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search products"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search products..."
+                className="min-w-0 flex-1 appearance-none border-none bg-transparent text-sm text-ink outline-none placeholder:text-primary/70 [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="text-xs font-medium text-primary"
+                  aria-label="Clear search"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setFilterOpen(true)}
-              aria-label="Filter products"
-              className={
-                'flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold lg:hidden ' +
-                (activeFilters > 0
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-muted text-ink-soft')
-              }
+              aria-label={activeFilters ? `Filter products, ${activeFilters} active` : 'Filter products'}
+              aria-haspopup="dialog"
+              aria-expanded={filterOpen}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#f5cd87] bg-[#8e2638] px-3 text-sm font-bold text-[#fff7e7] transition-colors hover:bg-[#722032] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5cd87] lg:hidden"
             >
-              <SlidersHorizontal size={14} />
-              {activeFilters > 0 ? activeFilters : ''}
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              Filters
+              {activeFilters > 0 && (
+                <span className="rounded-full bg-[#f5cd87] px-1.5 text-xs leading-5 text-[#562132]" aria-hidden="true">
+                  {activeFilters}
+                </span>
+              )}
             </button>
           </div>
-        </PageIntro>
+        </ShopChristmasBanner>
 
         <ChristmasHuntLink attempts={gifting.data?.total ?? 0} />
 
@@ -125,7 +129,7 @@ export default function ShopPage() {
         )}
 
         <div className="space-y-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
-          <aside className="space-y-4 lg:rounded-3xl lg:border lg:border-[#e3e9df] lg:bg-white lg:p-5">
+          <aside className="space-y-4 lg:rounded-3xl lg:border lg:border-[#ead6bc] lg:bg-[#fff8ec] lg:p-5">
             <h2 className="hidden text-base font-extrabold text-[#153526] lg:block">Categories</h2>
             <ShopCategories
               categories={categories}
@@ -142,14 +146,14 @@ export default function ShopPage() {
               }}
             />
 
-            <div className="hidden border-t border-[#e3e9df] pt-5 lg:block">
-              <div className="mb-5 flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-[#153526]">Filters</h2>
+            <div className="product-filter-panel hidden border-t border-[#ead6bc] pt-5 lg:block">
+              <div className="product-filter-heading mb-5 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
+                <h2 className="text-base font-extrabold">Filters</h2>
                 {activeFilters > 0 && (
                   <button
                     type="button"
                     onClick={() => applyFilters(emptyFilterState)}
-                    className="rounded-full px-2 py-1 text-sm font-semibold text-[#245b38] hover:bg-[#f3f5eb]"
+                    className="rounded-full px-2 py-1 text-sm font-semibold text-[#f5cd87] hover:bg-white/10"
                   >
                     Clear filters
                   </button>

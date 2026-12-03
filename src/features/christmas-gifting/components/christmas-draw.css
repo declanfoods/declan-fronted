@@ -1,5 +1,27 @@
 .christmas-board-shell {
-  background: radial-gradient(ellipse at 50% 0%, #28473b, transparent 55%), #111e20;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #0b1d13;
+}
+
+.christmas-board-shell::before {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: max(100%, 46rem);
+  aspect-ratio: 1752 / 897;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(to bottom, transparent 56%, #0b1d13),
+    url('../../../assets/christmas-gift-hunt.webp') center top / cover no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.christmas-board-content {
+  padding-top: clamp(6rem, 12vw, 13.5rem);
 }
 
 .christmas-board-title {

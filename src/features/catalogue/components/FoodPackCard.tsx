@@ -5,6 +5,7 @@ import { addFoodPackToCart } from '../../cart/cartActions';
 import { formatNaira } from '../../../shared/formatters/formatNaira';
 import { useNavigate } from 'react-router';
 import { getEffectiveFoodpackPrice } from '../pricing';
+import CatalogueCardImage from './CatalogueCardImage';
 
 interface FoodPackCardProps {
   pack: ApiFoodpack;
@@ -35,27 +36,21 @@ export default function FoodPackCard({ pack, onCartUpdate }: FoodPackCardProps) 
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-muted bg-white shadow-sm"
+      className="catalogue-card catalogue-food-pack overflow-hidden rounded-2xl border shadow-sm transition-shadow hover:shadow-md"
       onClick={() => navigate("/app/shop/foodpacks/" + pack.id)}
       >
-      {imageUrl ? (
-        <img src={imageUrl} alt={pack.name} className="h-32 w-full object-cover" />
-      ) : (
-        <div className="flex h-32 w-full items-center justify-center bg-gray-100 text-3xl">
-          🎒
-        </div>
-      )}
+      <CatalogueCardImage src={imageUrl} name={pack.name} foodPack />
 
       <div className="p-3">
-        <span className="inline-block rounded-full bg-gray-200 px-3 py-1 text-xs font-medium text-gray-700">
+        <span className="inline-block rounded-full catalogue-card-category px-3 py-1 text-xs font-medium">
           {pack.category?.name ?? 'Food Pack'}
         </span>
 
-        <div className="mt-2 rounded-xl border border-primary px-3 py-2">
+        <div className="mt-2 rounded-xl border border-[#ead6bc] bg-[#fff5e5] px-3 py-2">
          {(pack.items ?? []).slice(0, 4).map((item) => (
             <p
               key={item.id}
-              className="text-sm font-semibold leading-tight text-primary capitalize"
+              className="text-sm font-semibold leading-tight text-[#245548] capitalize"
             >
               {item.name}{' '}
               <span className="text-xs font-normal text-ink-soft">
@@ -78,7 +73,7 @@ export default function FoodPackCard({ pack, onCartUpdate }: FoodPackCardProps) 
 
         {pricing.isDiscounted && (
           <div className="mt-2 flex items-center gap-2">
-            <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
+            <span className="rounded-full bg-[#f9e8e6] px-2 py-0.5 text-xs font-bold text-[#8e2638]">
               {pricing.percentOff}% OFF
             </span>
             <span className="text-xs text-ink-soft line-through">
@@ -97,8 +92,8 @@ export default function FoodPackCard({ pack, onCartUpdate }: FoodPackCardProps) 
           className={
             'mt-3 flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-colors ' +
             (added
-              ? 'bg-green-500 text-white'
-              : 'bg-primary text-white hover:bg-primary-dark disabled:opacity-60')
+              ? 'bg-[#2b694e] text-white'
+              : 'bg-[#123b30] text-[#fffaf2] hover:bg-[#245548] disabled:opacity-60')
           }
         >
           {adding ? (

@@ -30,12 +30,7 @@ export default function ShopCategories({
               type="button"
               onClick={() => onTabChange(key)}
               aria-pressed={tab === key}
-              className={
-                'whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-bold uppercase transition-colors sm:text-sm lg:w-full lg:rounded-xl lg:border-0 lg:px-3 lg:text-left lg:font-semibold lg:normal-case ' +
-                (tab === key
-                  ? 'border-primary bg-primary text-white lg:bg-[#e4ecd9] lg:text-[#245b38]'
-                  : 'border-primary/20 bg-white text-primary hover:bg-primary/5 lg:text-[#42594a] lg:hover:bg-[#f3f5eb]')
-              }
+              className="shop-category-button whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-bold uppercase transition-colors sm:text-sm lg:w-full lg:rounded-xl lg:px-3 lg:text-left lg:font-semibold lg:normal-case"
             >
               {label}
             </button>
@@ -50,10 +45,7 @@ export default function ShopCategories({
               type="button"
               onClick={() => onSubcategoryChange(null)}
               aria-pressed={subcategory === null}
-              className={
-                'whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium ' +
-                (subcategory === null ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600')
-              }
+              className="shop-subcategory-button whitespace-nowrap rounded-full border px-3 py-2 text-xs font-medium transition-colors"
             >
               All
             </button>
@@ -65,10 +57,7 @@ export default function ShopCategories({
                   type="button"
                   onClick={() => onSubcategoryChange(selected ? null : category.id)}
                   aria-pressed={selected}
-                  className={
-                    'whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium ' +
-                    (selected ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600')
-                  }
+                  className="shop-subcategory-button whitespace-nowrap rounded-full border px-3 py-2 text-xs font-medium transition-colors"
                 >
                   {category.name}
                   {category.productsCount !== undefined && (

@@ -11,7 +11,7 @@ type AppLayoutProps = PropsWithChildren<{
 
 export default function AppLayout({ title, className, desktopNavigation = false, children }: AppLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="holiday-customer flex min-h-screen flex-col bg-white">
       {desktopNavigation ? (
         <>
           <div className="hidden lg:block"><DesktopNavigation /></div>

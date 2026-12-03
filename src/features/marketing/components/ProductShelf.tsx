@@ -33,7 +33,7 @@ export default function ProductShelf({
     <Section id={id} className="scroll-mt-6 lg:py-14">
       <Container>
         <div className="mb-6 lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-6">
-          <SectionHeading className="uppercase lg:mx-0 lg:text-left lg:text-[2.5rem] lg:normal-case">
+          <SectionHeading className="holiday-display !font-medium lg:mx-0 lg:text-left lg:text-[2.5rem]">
             {title}
           </SectionHeading>
           <Link

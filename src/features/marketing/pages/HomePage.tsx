@@ -14,7 +14,7 @@ export default function HomePage() {
       <Hero />
       <ProductShelf
         id="deals"
-        title="Deals of the day!"
+        title="Deals of the day"
         products={deals.data ?? []}
         loading={deals.isPending}
         failed={deals.isError}
@@ -23,7 +23,7 @@ export default function HomePage() {
         emptyMessage="No deals available right now."
       />
       <ProductShelf
-        title="Browse our hottest"
+        title="Popular groceries"
         products={hottest.data ?? []}
         loading={hottest.isPending}
         failed={hottest.isError}

@@ -8,7 +8,7 @@ export default function AuthLayout({ headline, children }: AuthLayoutProps) {
   return (
     <section className="min-h-screen w-full bg-white lg:flex">
       {/* LEFT: green panel with headline */}
-      <div className="relative hidden overflow-hidden bg-primary lg:flex lg:w-1/2 lg:items-center lg:justify-center">
+      <div className="holiday-auth-panel relative hidden overflow-hidden bg-primary lg:flex lg:w-1/2 lg:items-center lg:justify-center">
         {/* Decorative circles */}
         <div
           aria-hidden
@@ -51,7 +51,7 @@ export default function AuthLayout({ headline, children }: AuthLayoutProps) {
       </div>
 
       {/* RIGHT: white form panel with curved left edge */}
-      <div className="relative flex w-full items-center justify-center bg-white lg:w-1/2">
+      <div className="holiday-auth-form relative flex w-full items-center justify-center bg-white lg:w-1/2">
         <div
           aria-hidden
           className="pointer-events-none absolute -left-16 top-0 hidden h-full w-32 rounded-br-[200px] rounded-tr-[200px] bg-white lg:block"

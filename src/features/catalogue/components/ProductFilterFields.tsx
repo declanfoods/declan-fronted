@@ -23,7 +23,8 @@ function toggle<T>(list: T[], item: T): T[] {
 function Checkbox({ checked }: { checked: boolean }) {
   return (
     <span
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
+      aria-hidden="true"
+      className={`product-filter-checkbox flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
         checked ? 'border-primary bg-primary' : 'border-primary/40 bg-white'
       }`}
     >

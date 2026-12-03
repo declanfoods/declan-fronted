@@ -10,7 +10,7 @@ export default function CTABanner() {
   ];
 const navigate = useNavigate();
   return (
-    <section className="py-16 bg-primary">
+    <section className="holiday-cta py-16 bg-primary">
       <Container className="text-center text-white">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
           Ready to Start Earning

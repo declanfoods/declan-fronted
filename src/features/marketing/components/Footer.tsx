@@ -14,7 +14,7 @@ const legalLabels = ['Privacy Policy', 'Referral Policy', 'Rewards Terms', 'Term
 
 export default function Footer() {
   return (
-    <footer id="contact" className="bg-white lg:bg-[#f8faf4]">
+    <footer id="contact" className="border-t border-[#eadbc8] bg-[#fff3e3]">
       <Container className="grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4">
           <Logo className="h-16 w-auto" />
@@ -57,7 +57,7 @@ export default function Footer() {
         </div>
       </Container>
 
-      <Container className="border-t border-gray-200 py-6 text-center text-sm text-gray-400">
+      <Container className="border-t border-[#eadbc8] py-6 text-center text-sm text-[#6b5752]">
         © 2026 Declan Foods. All rights reserved. | Built with{" "}
         <span className="text-accent">♥</span> for Nigerian students
       </Container>

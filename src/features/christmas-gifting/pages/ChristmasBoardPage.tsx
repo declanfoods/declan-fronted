@@ -46,8 +46,8 @@ export default function ChristmasBoardPage() {
   }
 
   return (
-    <AppLayout title="Christmas Gifting" desktopNavigation className="!bg-[#111e20] !px-0 !py-0">
-      <section className="christmas-board-shell relative isolate overflow-hidden px-3 pb-12 pt-6 text-[#fff4d8] sm:px-6 sm:pt-10">
+    <AppLayout title="Christmas Gifting" desktopNavigation className="christmas-board-shell !px-0 !py-0">
+      <section className="christmas-board-content relative px-3 pb-12 text-[#fff4d8] sm:px-6">
         <div className="christmas-board-flurries" aria-hidden="true">
           {Array.from({ length: 16 }, (_, index) => (
             <span key={index} style={{

@@ -34,10 +34,19 @@ export default function OrdersPage() {
     ),
   });
 
+  const orderIntro = (
+    <PageIntro
+      christmas
+      title="Order History"
+      description="Track deliveries and reorder favorites for the Christmas table."
+    />
+  );
+
   if (!authenticated) {
     return (
       <AppLayout title="My Orders" desktopNavigation className="lg:px-8 lg:pt-8">
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-8 text-center">
+        <div className="mx-auto max-w-[76rem]">{orderIntro}</div>
+        <div className="flex min-h-[45vh] flex-col items-center justify-center gap-4 px-8 text-center">
           <LogIn size={40} className="text-primary" />
           <p className="text-lg font-semibold text-ink">Login to view your orders</p>
           <p className="text-sm text-ink-soft">
@@ -57,7 +66,14 @@ export default function OrdersPage() {
   }
 
   if (active.isPending) {
-    return <AppLayout title="My Orders" desktopNavigation className="lg:px-8 lg:pt-8"><SplashLoader /></AppLayout>;
+    return (
+      <AppLayout title="My Orders" desktopNavigation className="lg:px-8 lg:pt-8">
+        <div className="mx-auto max-w-[76rem]">
+          {orderIntro}
+          <SplashLoader />
+        </div>
+      </AppLayout>
+    );
   }
 
   const activeOrder = active.data;
@@ -68,14 +84,8 @@ export default function OrdersPage() {
 
   return (
     <AppLayout title="My Orders" desktopNavigation className="lg:px-8 lg:pt-8">
-      <div className="mx-auto max-w-2xl lg:max-w-[76rem]">
-        <div className="mb-6 lg:mb-8">
-          <PageIntro
-            title="Order History"
-            description="Track current deliveries and reorder past favorites."
-            showIntroOnMobile
-          />
-        </div>
+      <div className="mx-auto max-w-[76rem]">
+        <div className="mb-6 lg:mb-8">{orderIntro}</div>
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start lg:gap-8">
           <section aria-labelledby="active-order" className="mb-10 min-w-0 lg:mb-0">
