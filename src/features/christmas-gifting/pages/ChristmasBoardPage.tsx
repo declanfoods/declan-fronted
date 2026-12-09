@@ -8,6 +8,12 @@ import { isAuthenticated } from '../../auth/session';
 import { getChristmasBoxSession } from '../boxSession';
 import ChristmasGiftImage from '../components/ChristmasGiftImage';
 import { useChristmasBoard, useOpenChristmasBox } from '../queries';
+import { useReferralCode } from '../../referrals/queries';
+import { useCustomerProfile } from '../../account/queries';
+import { deriveDisplayName } from '../../referrals/displayName';
+import ShareGate from '../components/ShareGate';
+import GiftCardSheet from '../components/GiftCardSheet';
+import { hasSharedForOrder } from '../shareGate';
 import '../components/christmas-draw.css';
 
 const ornaments = [Gift, Star, TreePine, Bell, CandyCane, Snowflake, Sparkles];
@@ -29,7 +35,50 @@ export default function ChristmasBoardPage() {
   const board = useChristmasBoard(authenticated, sessionId, orderId);
   const open = useOpenChristmasBox(sessionId);
   const resultPanel = useRef<HTMLDivElement>(null);
+  const { data: codeData } = useReferralCode();
+  const { data: profileData } = useCustomerProfile();
   const active = board.data && board.data.status !== 'CAMPAIGN_INACTIVE' ? board.data : null;
+
+  /*
+   * SHARE GATE (front-end, honour system — see shareGate.ts)
+   *
+   * CEO's rule: every qualifying order gets two attempts, but the second is
+   * unlocked by sharing the flyer from the first. The backend still reports the
+   * full attempts count, so the gate is applied here.
+   *
+   * Attempt 2 is locked while:
+   *   • the order is on attempt 2, AND
+   *   • the customer hasn't clicked share for this order yet
+   */
+  const [shareTick, setShareTick] = useState(0); // forces re-read after unlock
+  const [cardOpen, setCardOpen] = useState(false);
+
+  const orderIdForGate = active?.order?.id ?? '';
+  const attemptNo = active?.order?.attempt ?? 1;
+  const shared = orderIdForGate ? hasSharedForOrder(orderIdForGate) : true;
+  const secondLocked = attemptNo === 2 && !shared;
+  void shareTick;
+
+  /*
+   * The name printed on the card.
+   *
+   * profile-overview is the only source that carries a real full name; the
+   * referral-code endpoint returns `profile: null` for most customers. So we
+   * use the same helper the referral screens use rather than reading
+   * firstName off the wrong object — that's what would print a blank card.
+   *
+   * The card falls back to "A Lucky Customer" rather than printing nothing.
+   */
+  const customerName = deriveDisplayName({ profileOverview: profileData, referralCode: codeData });
+
+  const shareUrl = codeData?.code
+    ? `https://declanfoods.com/ref/${codeData.code}`
+    : 'https://declanfoods.com/app/christmas-gifting';
+
+  const unlocked = () => {
+    setShareTick((n) => n + 1);
+    void board.refetch();
+  };
   const result = open.data;
   const gift = result && 'gift' in result ? result.gift : null;
 
@@ -41,7 +90,7 @@ export default function ChristmasBoardPage() {
   }
 
   function openBox(boxId: string) {
-    if (!active?.order || active.status !== 'READY') return;
+    if (!active?.order || active.status !== 'READY' || secondLocked) return;
     submitBox({ orderId: active.order.id, boxId, attempt: active.order.attempt });
   }
 
@@ -107,6 +156,16 @@ export default function ChristmasBoardPage() {
               <p className="mb-4 text-center text-sm text-[#e5d9b7]">Order <strong>{active.order.number}</strong> · Attempt {active.order.attempt} of 2</p>
             ) : null}
 
+            {/* Share gate: attempt 2 stays shut until they hit share on attempt 1's card. */}
+            {secondLocked && active?.order && (
+              <ShareGate
+                orderId={active.order.id}
+                orderNumber={active.order.number}
+                shareUrl={shareUrl}
+                onUnlocked={unlocked}
+              />
+            )}
+
             {open.isError && (
               <div className="christmas-board-notice mb-5">
                 <p>{getApiErrorMessage(open.error, 'Could not open that box.')}</p>
@@ -129,6 +188,13 @@ export default function ChristmasBoardPage() {
                       <p className="break-words font-bold">{gift.name}</p>
                       <p className="whitespace-pre-wrap break-words">{gift.message}</p>
                       <p className="mt-1 text-xs">{gift.redeemable ? `Added to order ${result.orderNumber} for free.` : 'Imaginary gift · Just for fun.'}</p>
+                      <button
+                        type="button"
+                        onClick={() => setCardOpen(true)}
+                        className="mt-2 rounded-full border border-[#dabf76]/50 px-3 py-1.5 text-xs font-bold text-[#ffda91]"
+                      >
+                        View &amp; share your gift card
+                      </button>
                     </>
                   ) : result.status === 'FORFEITED' ? (
                     <p>This gift was forfeited.</p>
@@ -152,7 +218,7 @@ export default function ChristmasBoardPage() {
                       type="button"
                       data-style={index % 4}
                       data-state={label ? 'closed' : undefined}
-                      disabled={active?.status !== 'READY' || open.isPending || !!label}
+                      disabled={active?.status !== 'READY' || open.isPending || !!label || secondLocked}
                       aria-label={`Box ${index + 1}${label ? `, ${label}` : ''}`}
                       onClick={() => openBox(box.id)}
                       className="christmas-board-box w-full"
@@ -167,6 +233,21 @@ export default function ChristmasBoardPage() {
           )}
         </div>
       </section>
+
+      {/* Personalised card. Sharing from here is what unlocks attempt 2. */}
+      {cardOpen && gift && (
+        <GiftCardSheet
+          input={{
+            customerName,
+            giftName: gift.name,
+            giftImageUrl: gift.imageUrl,
+            redeemable: gift.redeemable,
+          }}
+          onClose={() => setCardOpen(false)}
+          onShare={unlocked}
+          shareLabel={active?.order?.attempt === 1 ? 'Share & unlock next attempt' : 'Share your gift'}
+        />
+      )}
     </AppLayout>
   );
 }
