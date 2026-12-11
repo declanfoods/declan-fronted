@@ -37,7 +37,7 @@ export function useCampaignGifts(campaignId: string) {
   return useQuery({
     queryKey: giftsKey(campaignId),
     retry: false,
-    queryFn: async ({ signal }) => (await adminChristmasGiftingApi.getGifts(campaignId, signal)).data.data.gifts,
+    queryFn: async ({ signal }) => (await adminChristmasGiftingApi.getGifts(campaignId, signal)).data.data,
   });
 }
 
@@ -50,7 +50,7 @@ export function useSaveCampaignGift(campaignId: string) {
         : await adminChristmasGiftingApi.createGift(campaignId, input.settings);
       return response.data.data.gift;
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: giftsKey(campaignId) }),
+    onSettled: () => client.invalidateQueries({ queryKey: giftsKey(campaignId) }),
   });
 }
 

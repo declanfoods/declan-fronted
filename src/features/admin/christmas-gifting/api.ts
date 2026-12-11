@@ -26,6 +26,17 @@ export interface CatalogGift extends GiftSettings {
   isArchived: boolean;
 }
 
+export interface CampaignInventoryData {
+  gifts: CatalogGift[];
+  capacity: {
+    total: number;
+    claimed: number;
+    stocked: number;
+    available: number;
+    excess: number;
+  };
+}
+
 export const giftReturnReasons = {
   NONPAYMENT: 'Customer declined to pay',
   FAILED_DELIVERY: 'Delivery could not be completed',
@@ -71,7 +82,7 @@ export const adminChristmasGiftingApi = {
     api.patch<ApiResponse<{ campaign: ChristmasCampaign }>>(`${base}/campaigns/${id}`, settings),
 
   getGifts: (campaignId: string, signal?: AbortSignal) =>
-    api.get<ApiResponse<{ gifts: CatalogGift[] }>>(`${base}/campaigns/${campaignId}/gifts`, { signal }),
+    api.get<ApiResponse<CampaignInventoryData>>(`${base}/campaigns/${campaignId}/gifts`, { signal }),
 
   createGift: (campaignId: string, settings: GiftSettings) =>
     api.post<ApiResponse<{ gift: CatalogGift }>>(`${base}/campaigns/${campaignId}/gifts`, settings),

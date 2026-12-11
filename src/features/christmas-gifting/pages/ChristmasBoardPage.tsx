@@ -72,7 +72,7 @@ export default function ChristmasBoardPage() {
   const customerName = deriveDisplayName({ profileOverview: profileData, referralCode: codeData });
 
   const shareUrl = codeData?.code
-    ? `https://declanfoods.com/ref/${codeData.code}`
+    ? `https://declanfoods.com/signup?ref=${encodeURIComponent(codeData.code)}`
     : 'https://declanfoods.com/app/christmas-gifting';
 
   const unlocked = () => {

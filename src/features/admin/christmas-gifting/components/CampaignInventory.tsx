@@ -14,7 +14,8 @@ export default function CampaignInventory({ campaignId }: { campaignId: string }
   const archive = useArchiveCampaignGift(campaignId);
   const [dialog, setDialog] = useState<GiftDialog | null>(null);
   const close = () => setDialog(null);
-  const gifts = inventory.data ?? [];
+  const gifts = inventory.data?.gifts ?? [];
+  const capacity = inventory.data?.capacity;
   const availableActual = gifts.reduce((count, gift) =>
     gift.category === 'ACTUAL' && !gift.isArchived ? count + gift.availableQuantity : count, 0);
 
@@ -32,6 +33,16 @@ export default function CampaignInventory({ campaignId }: { campaignId: string }
             <Plus size={16} aria-hidden /> Add gift
           </button>
         </div>
+        {capacity && (
+          <p className="mt-3 text-sm text-ink-soft">
+            {capacity.stocked} stocked · {capacity.claimed} claimed · {capacity.available} of {capacity.total} boxes available to fill
+          </p>
+        )}
+        {capacity && capacity.excess > 0 && (
+          <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            Draws are paused. Reduce inventory by {capacity.excess} {capacity.excess === 1 ? 'unit' : 'units'} to fit the board.
+          </p>
+        )}
         {inventory.data && !hasAvailableGifts && (
           <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             Add or restock a gift to open the board for play.
