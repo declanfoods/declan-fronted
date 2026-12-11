@@ -24,6 +24,8 @@ import { shareCardImage, buildShareUrl, type ShareResult } from '../shareGate';
 
 const CAPTION =
   'I just played the Declan Foods Christmas Gift Hunt 🎁 Make a draw on declanfoods.com and win a gift.';
+const IMAGINARY_CAPTION =
+  'I found an imaginary gift in the Declan Foods Christmas Gift Hunt 🎁 Just for fun! Play at declanfoods.com.';
 
 export default function GiftCardSheet({
   input,
@@ -40,6 +42,7 @@ export default function GiftCardSheet({
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const title = input.redeemable ? 'Your gift card' : 'Your imaginary gift card';
 
   const objectUrl = useRef<string | null>(null);
 
@@ -74,10 +77,11 @@ export default function GiftCardSheet({
     // The gate unlocks on the click, whatever happens next — agreed rule.
     onShare();
 
-    const result: ShareResult = await shareCardImage(dataUrl, CAPTION, {
+    const caption = input.redeemable ? CAPTION : IMAGINARY_CAPTION;
+    const result: ShareResult = await shareCardImage(dataUrl, caption, {
       customerName: input.customerName,
       prefer: 'whatsapp',
-      shareUrl: buildShareUrl('whatsapp', CAPTION) ?? undefined,
+      shareUrl: buildShareUrl('whatsapp', caption) ?? undefined,
     });
 
     if (result === 'shared') setNotice('Shared.');
@@ -89,7 +93,7 @@ export default function GiftCardSheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
       <div className="w-full max-w-md rounded-t-3xl bg-[#132a20] p-4 shadow-2xl sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between">
-          <p className="font-heading text-base font-bold text-[#ffe9b9]">Your gift card</p>
+          <p className="font-heading text-base font-bold text-[#ffe9b9]">{title}</p>
           <button
             type="button"
             onClick={onClose}
@@ -103,7 +107,13 @@ export default function GiftCardSheet({
         {error ? (
           <p className="py-10 text-center text-sm text-[#e5d9b7]">{error}</p>
         ) : dataUrl ? (
-          <img src={dataUrl} alt="Your personalised Christmas gift card" className="w-full rounded-2xl" />
+          <img
+            src={dataUrl}
+            alt={input.redeemable
+              ? `Your Christmas gift card for ${input.giftName}`
+              : `Your imaginary gift card for ${input.giftName}. Just for fun.`}
+            className="w-full rounded-2xl"
+          />
         ) : (
           <div className="flex h-64 items-center justify-center">
             <Loader2 size={22} className="animate-spin text-[#edbf71]" />

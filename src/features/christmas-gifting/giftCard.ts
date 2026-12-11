@@ -143,6 +143,7 @@ function fitFont(
   family: string,
   weight = '700',
   floor = 14,
+  wrapFloor = floor,
 ): { size: number; lines: string[] } {
   for (let size = startSize; size >= floor; size -= 1) {
     ctx.font = `${weight} ${size}px ${family}`;
@@ -154,7 +155,7 @@ function fitFont(
   let best: { size: number; lines: string[] } | null = null;
   for (let cut = 1; cut < words.length; cut++) {
     const pair = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
-    for (let size = startSize; size >= floor; size -= 1) {
+    for (let size = startSize; size >= wrapFloor; size -= 1) {
       ctx.font = `${weight} ${size}px ${family}`;
       if (pair.every((l) => ctx.measureText(l).width <= maxWidth)) {
         if (!best || size > best.size) best = { size, lines: pair };
@@ -164,8 +165,8 @@ function fitFont(
   }
   if (best) return best;
 
-  ctx.font = `${weight} ${floor}px ${family}`;
-  return { size: floor, lines: [text] };
+  ctx.font = `${weight} ${wrapFloor}px ${family}`;
+  return { size: wrapFloor, lines: [text] };
 }
 
 /** Rounded vertical gradient pill, matching the flyer's own ribbons. */
@@ -197,11 +198,60 @@ function paintPill(
 }
 
 /** Centre a stack of lines on `cy`. */
-function drawLines(ctx: CanvasRenderingContext2D, lines: string[], cx: number, cy: number, size: number) {
+function drawLines(ctx: CanvasRenderingContext2D, lines: string[], cx: number, cy: number, size: number, maxWidth?: number) {
   const lh = size * 1.02;
   lines.forEach((line, i) => {
-    ctx.fillText(line, cx, cy + (i - (lines.length - 1) / 2) * lh);
+    const y = cy + (i - (lines.length - 1) / 2) * lh;
+    if (maxWidth === undefined) ctx.fillText(line, cx, y);
+    else ctx.fillText(line, cx, y, maxWidth);
   });
+}
+
+function drawImaginaryGiftMessage(ctx: CanvasRenderingContext2D) {
+  // Replace the award language inside the original cream panel and red banner.
+  paintPill(ctx, 451, 562, 333, 46, 9, ['#fff0dc', '#fdf6e9', '#fffaf0']);
+  ctx.fillStyle = '#164520';
+  ctx.font = `italic 700 36px ${SERIF}`;
+  ctx.fillText('A Christmas surprise', 617, 585, 315);
+
+  paintPill(ctx, 414, 672, 390, 65, 12, ['#fff3e3', '#fff0da', '#fdeabf']);
+  ctx.fillStyle = '#481606';
+  ctx.font = `italic 700 32px ${SERIF}`;
+  ctx.fillText('Imaginary Christmas gift', 609, 704, 370);
+
+  paintPill(ctx, 357, 774, 509, 125, 52, ['#c60503', '#ac0302', '#970202']);
+  ctx.fillStyle = '#ffd855';
+  ctx.font = `italic 700 58px ${SERIF}`;
+  ctx.fillText('Just for fun!', 609, 818);
+  ctx.fillStyle = '#fff5de';
+  ctx.font = `italic 700 31px ${SERIF}`;
+  ctx.fillText('No item will be delivered', 609, 868);
+}
+
+function drawImaginaryGiftPlaceholder(ctx: CanvasRenderingContext2D) {
+  const [x0, y0, x1, y1] = ZONES.gift;
+  const paper = ctx.createLinearGradient(0, y0, 0, y1);
+  paper.addColorStop(0, '#f9da99');
+  paper.addColorStop(1, '#fdf0d8');
+  ctx.fillStyle = paper;
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+
+  paintPill(ctx, 549, 393, 112, 73, 8, ZONES.gradients.ribbon);
+  paintPill(ctx, 540, 377, 130, 22, 6, ['#ce3830', '#ba2521', '#9a1819']);
+  ctx.fillStyle = '#ffd65e';
+  ctx.fillRect(597, 377, 16, 88);
+  ctx.save();
+  ctx.strokeStyle = '#bb731b';
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(605, 377);
+  ctx.bezierCurveTo(545, 373, 566, 330, 593, 354);
+  ctx.quadraticCurveTo(604, 363, 605, 377);
+  ctx.bezierCurveTo(665, 373, 644, 330, 617, 354);
+  ctx.quadraticCurveTo(606, 363, 605, 377);
+  ctx.stroke();
+  ctx.restore();
 }
 
 /* ── the renderer ────────────────────────────────────────────────────────── */
@@ -213,12 +263,16 @@ export async function renderGiftCard(data: CardData): Promise<string> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas not supported');
 
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
   const template = await loadImage(TEMPLATE_URL);
   if (!template) throw new Error('Template failed to load');
 
   ctx.drawImage(template, 0, 0, SIZE, SIZE);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  if (!data.redeemable) drawImaginaryGiftMessage(ctx);
+
+  const giftName = data.giftName || (data.redeemable ? 'A Christmas gift' : 'A Christmas surprise');
 
   // ── 1. gift drawing ─────────────────────────────────────────────────────
   const [gx0, gy0, gx1, gy1] = ZONES.gift;
@@ -232,6 +286,8 @@ export async function renderGiftCard(data: CardData): Promise<string> {
     ctx.fillStyle = ZONES.fills.gift;
     ctx.fillRect(gx0, gy0, gw, gh);
     drawCover(ctx, gift, gx0 + 6, gy0 + 4, gw - 12, gh - 8, 10);
+  } else if (!data.redeemable) {
+    drawImaginaryGiftPlaceholder(ctx);
   } else {
     /*
      * NO GIFT PHOTO.
@@ -250,7 +306,7 @@ export async function renderGiftCard(data: CardData): Promise<string> {
     ctx.font = '600 20px Inter, system-ui, sans-serif';
     ctx.fillText('YOUR GIFT', gx0 + gw / 2, gy0 + gh / 2 - 34);
 
-    const giftLabel = fitFont(ctx, data.giftName || 'A Christmas gift', gw - 60, 40, SERIF);
+    const giftLabel = fitFont(ctx, giftName, gw - 60, 40, SERIF);
     ctx.fillStyle = '#2f2415';
     ctx.font = `700 ${giftLabel.size}px ${SERIF}`;
     drawLines(ctx, giftLabel.lines, gx0 + gw / 2, gy0 + gh / 2 + 12, giftLabel.size);
@@ -263,18 +319,22 @@ export async function renderGiftCard(data: CardData): Promise<string> {
 
   paintPill(ctx, nx0, ny0, nw, nh, 12, ZONES.gradients.ribbon);
 
-  const giftFont = fitFont(ctx, data.giftName || 'A Christmas gift', nw - 36, 46, SERIF);
-  ctx.font = `700 ${giftFont.size}px ${SERIF}`;
+  const giftFont = data.redeemable
+    ? fitFont(ctx, giftName, nw - 36, 46, SERIF)
+    : fitFont(ctx, giftName, nw - 36, 46, SERIF, '700', 26, 15);
+  const giftFontSize = !data.redeemable && giftFont.lines.length > 1 ? Math.min(giftFont.size, 28) : giftFont.size;
+  ctx.font = `700 ${giftFontSize}px ${SERIF}`;
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
   ctx.shadowBlur = 4;
-  drawLines(ctx, giftFont.lines, nx0 + nw / 2, ny0 + nh / 2, giftFont.size);
+  drawLines(ctx, giftFont.lines, nx0 + nw / 2, ny0 + nh / 2, giftFontSize, data.redeemable ? undefined : nw - 36);
   ctx.shadowBlur = 0;
 
   // ── 3. customer name on the gold banner ─────────────────────────────────
   const name = `${(data.customerName || 'A Lucky Customer').trim()}!`;
   const bannerW = ZONES.customerName[2] - ZONES.customerName[0];
-  const nameFont = fitFont(ctx, name, bannerW - 24, 44, SERIF, '700', 24);
+  const nameFont = fitFont(ctx, name, bannerW - 24, 44, SERIF, '700', 24, data.redeemable ? 24 : 17);
+  const nameFontSize = !data.redeemable && nameFont.lines.length > 1 ? Math.min(nameFont.size, 28) : nameFont.size;
 
   // Two lines: grow the banner into the cream space above/below rather than
   // shrinking the type to an unreadable size. Stays clear of "Congratulations"
@@ -285,34 +345,9 @@ export async function renderGiftCard(data: CardData): Promise<string> {
   const ch = cy1 - cy0;
 
   paintPill(ctx, cx0, cy0, cw, ch, 11, ZONES.gradients.banner);
-  ctx.font = `700 ${nameFont.size}px ${SERIF}`;
+  ctx.font = `700 ${nameFontSize}px ${SERIF}`;
   ctx.fillStyle = '#1a1000';
-  drawLines(ctx, nameFont.lines, cx0 + cw / 2, cy0 + ch / 2, nameFont.size);
-
-  // ── 4. imaginary gifts get an honest badge, not a lie ───────────────────
-  if (!data.redeemable) {
-    const label = 'JUST FOR FUN';
-    ctx.font = '700 22px Inter, system-ui, sans-serif';
-    const tw = ctx.measureText(label).width;
-    const bw = tw + 40;
-    const bh = 40;
-    const bx = SIZE - bw - 28;
-    const by = SIZE - bh - 96;
-
-    ctx.fillStyle = 'rgba(11,29,19,0.82)';
-    const r = bh / 2;
-    ctx.beginPath();
-    ctx.moveTo(bx + r, by);
-    ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
-    ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
-    ctx.arcTo(bx, by + bh, bx, by, r);
-    ctx.arcTo(bx, by, bx + bw, by, r);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#ffe9b9';
-    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 1);
-  }
+  drawLines(ctx, nameFont.lines, cx0 + cw / 2, cy0 + ch / 2, nameFontSize, data.redeemable ? undefined : cw - 24);
 
   return canvas.toDataURL('image/png');
 }

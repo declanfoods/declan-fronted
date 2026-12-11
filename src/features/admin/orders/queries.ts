@@ -12,13 +12,13 @@ export function refreshAdminOrders() {
   return queryClient.invalidateQueries({ queryKey: ordersKey });
 }
 
-export function useAdminOrders(status?: AdminOrderStatus) {
+export function useAdminOrders(page: number, status?: AdminOrderStatus) {
   return useQuery({
-    queryKey: [...ordersKey, 'list', status],
+    queryKey: [...ordersKey, 'list', status, page],
     retry: false,
     queryFn: async ({ signal }) => {
-      const { data } = await adminOrderApi.getOrders({ status }, signal);
-      return data.data.orders ?? [];
+      const { data } = await adminOrderApi.getOrders({ status, page, limit: 20 }, signal);
+      return data.data;
     },
   });
 }

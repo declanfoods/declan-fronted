@@ -1,8 +1,8 @@
 import { formatAmount } from '../formatAmount';
 import { useAdminOrders } from '../queries';
 import { getApiErrorMessage } from '../../../../app/lib/api-types';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   MoreVertical,
@@ -66,14 +66,43 @@ function formatOrderDate(dateString?: string) {
 
 export default function OrdersList() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeFilter, setActiveFilter] = useState('All');
   const [actionsOrder, setActionsOrder] = useState<AdminOrder | null>(null);
-  const status = filters.find((filter) => filter.label === activeFilter)?.status;
-  const query = useAdminOrders(status);
-  const orders = query.data ?? [];
+  const status = filters.find((filter) => filter.status === searchParams.get('status'))?.status;
+  const requestedPage = Number(searchParams.get('page'));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const query = useAdminOrders(page, status);
+  const orders = query.data?.orders ?? [];
+  const pagination = query.data?.pagination;
   const loading = query.isPending;
   const error = query.isError ? getApiErrorMessage(query.error, 'Failed to load orders.') : '';
+  const lastPage = pagination ? Math.max(1, pagination.totalPages) : undefined;
+
+  useEffect(() => {
+    if (lastPage === undefined || page <= lastPage) return;
+    const next = new URLSearchParams(searchParams);
+    if (lastPage === 1) next.delete('page');
+    else next.set('page', String(lastPage));
+    setSearchParams(next, { replace: true });
+  }, [lastPage, page, searchParams, setSearchParams]);
+
+  function changeFilter(nextStatus?: AdminOrderStatus) {
+    if (nextStatus === status) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('page');
+    if (nextStatus) next.set('status', nextStatus);
+    else next.delete('status');
+    setSearchParams(next, { replace: true });
+  }
+
+  function changePage(nextPage: number) {
+    const next = new URLSearchParams(searchParams);
+    if (nextPage === 1) next.delete('page');
+    else next.set('page', String(nextPage));
+    setSearchParams(next, { replace: true });
+    window.scrollTo(0, 0);
+  }
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#F3F7EE]">
@@ -107,9 +136,10 @@ export default function OrdersList() {
           <button
             key={filter.label}
             type="button"
-            onClick={() => setActiveFilter(filter.label)}
+            aria-pressed={filter.status === status}
+            onClick={() => changeFilter(filter.status)}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-              activeFilter === filter.label
+              filter.status === status
                 ? 'bg-primary text-white'
                 : 'bg-white text-gray-500'
             }`}
@@ -134,7 +164,7 @@ export default function OrdersList() {
           <p className="py-10 text-center text-sm text-gray-400">Loading orders...</p>
         )}
 
-        {!loading && !error && orders.length === 0 && (
+        {!loading && !error && orders.length === 0 && page <= (lastPage ?? page) && (
           <p className="py-10 text-center text-sm text-gray-400">No orders found.</p>
         )}
 
@@ -212,6 +242,27 @@ export default function OrdersList() {
               </div>
             </div>
           ))}
+        {!error && pagination && pagination.totalPages > 1 && page <= pagination.totalPages && (
+          <nav aria-label="Order history pages" className="flex items-center justify-between gap-2 py-2 text-sm">
+            <button
+              type="button"
+              disabled={!pagination.hasPreviousPage}
+              onClick={() => changePage(pagination.currentPage - 1)}
+              className="rounded-xl border border-gray-200 bg-white px-3 py-2 font-semibold text-primary disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-gray-600">Page {pagination.currentPage} of {pagination.totalPages}</span>
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage}
+              onClick={() => changePage(pagination.currentPage + 1)}
+              className="rounded-xl border border-gray-200 bg-white px-3 py-2 font-semibold text-primary disabled:opacity-40"
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </main>
 
       {/* Create Manual Order */}
