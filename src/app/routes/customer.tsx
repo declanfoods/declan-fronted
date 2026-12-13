@@ -12,6 +12,11 @@ import SavedProductsPage from '../../features/catalogue/saved/SavedProductsPage'
 import FoodPackDetailsPage from '../../features/catalogue/pages/FoodPackDetailsPage';
 import ProductDetailsPage from '../../features/catalogue/pages/ProductDetailsPage';
 import ShopPage from '../../features/catalogue/pages/ShopPage';
+import ShopPageV2 from '../../features/catalogue/pages/ShopPage.v2';
+import ProductDetailsPageV2 from '../../features/catalogue/pages/ProductDetailsPage.v2';
+import GuestCatalogueV2 from '../../features/catalogue/pages/GuestCatalogue.v2';
+import ReferralSharingV2 from '../../features/referral/pages/ReferralSharing.v2';
+import ReferralActivityV2 from '../../features/referral/pages/ReferralActivity.v2';
 import CartPage from '../../features/cart/pages/CartPage';
 import ReorderCartPage from '../../features/cart/pages/ReorderCartPage';
 import CheckoutPage from '../../features/checkout/pages/CheckoutPage';
@@ -25,6 +30,16 @@ import ChristmasGiftHistoryPage from '../../features/christmas-gifting/pages/Chr
 export const customerRoutes: RouteObject[] = [
   { path: '/app', element: <DashboardHome /> },
   { path: '/app/shop', element: <ShopPage /> },
+  /* ── v2 redesign (Favour's designs) ──────────────────────────────────────
+   * Mounted alongside the originals for side-by-side review. Swap the original
+   * route's element to the v2 page once she signs off. Nav follows the app's
+   * existing IA per her decision — Home · Referral · Shop · Cart · More.
+   */
+  { path: '/app/shop-v2', element: <ShopPageV2 /> },
+  { path: '/app/shop-v2/:id', element: <ProductDetailsPageV2 /> },
+  { path: '/app/browse', element: <GuestCatalogueV2 /> },
+  { path: '/app/referrals/share-v2', element: <ReferralSharingV2 /> },
+  { path: '/app/referrals/activity-v2', element: <ReferralActivityV2 /> },
   { path: '/app/shop/:id', element: <ProductDetailsPage /> },
   { path: '/app/shop/foodpacks/:foodpackId', element: <FoodPackDetailsPage /> },
   { path: '/app/cart', element: <CartPage /> },
